@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diabetic Monthly Meal Plan</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep: #1a4731;
+    --green-med: #2d7a4f;
+    --green-bright: #3aaf6e;
+    --green-light: #d4f0e0;
+    --green-pale: #edf9f2;
+    --amber: #f59e0b;
+    --amber-light: #fef3c7;
+    --red: #ef4444;
+    --red-light: #fee2e2;
+    --blue-light: #dbeafe;
+    --gold: #b8860b;
+    --cream: #faf8f3;
+    --text-dark: #1c2b20;
+    --text-mid: #374151;
+    --text-light: #6b7280;
+    --border: #d1e8da;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--text-dark);
+    line-height: 1.6;
+  }
+
+  /* ── HERO ── */
+  .hero {
+    background: linear-gradient(135deg, var(--green-deep) 0%, #0f3324 40%, #1a4731 100%);
+    color: white;
+    padding: 60px 40px 50px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -80px; right: -80px;
+    width: 320px; height: 320px;
+    border-radius: 50%;
+    background: rgba(58,175,110,0.12);
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -60px; left: -60px;
+    width: 220px; height: 220px;
+    border-radius: 50%;
+    background: rgba(58,175,110,0.08);
+  }
+  .hero-badge {
+    display: inline-block;
+    background: var(--green-bright);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 6px 18px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(28px, 5vw, 52px);
+    font-weight: 900;
+    line-height: 1.15;
+    margin-bottom: 14px;
+    position: relative;
+  }
+  .hero h1 span { color: var(--green-bright); }
+  .hero-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.7);
+    max-width: 560px;
+    margin: 0 auto 30px;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: relative;
+  }
+  .stat-pill {
+    background: rgba(255,255,255,0.12);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 50px;
+    padding: 8px 20px;
+    font-size: 13px;
+    font-weight: 500;
+    backdrop-filter: blur(4px);
+  }
+
+  /* ── NAV TABS ── */
+  .nav-wrap {
+    background: var(--green-deep);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 20px rgba(0,0,0,0.3);
+  }
+  .nav-tabs {
+    display: flex;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  .nav-tabs::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    flex-shrink: 0;
+    padding: 14px 22px;
+    color: rgba(255,255,255,0.6);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.25s;
+    white-space: nowrap;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+  }
+  .nav-tab:hover { color: white; }
+  .nav-tab.active {
+    color: var(--green-bright);
+    border-bottom-color: var(--green-bright);
+  }
+
+  /* ── MAIN LAYOUT ── */
+  .main { max-width: 1100px; margin: 0 auto; padding: 0 20px 60px; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── LEGEND ── */
+  .legend {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 18px 24px;
+    background: white;
+    border-radius: 12px;
+    margin: 28px 0 20px;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .legend-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .dot-good { background: var(--green-bright); }
+  .dot-mod  { background: var(--amber); }
+  .dot-bad  { background: var(--red); }
+
+  /* ── WEEK HEADER ── */
+  .week-header {
+    background: linear-gradient(135deg, var(--green-med), var(--green-deep));
+    color: white;
+    padding: 22px 28px;
+    border-radius: 14px;
+    margin: 28px 0 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .week-header h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px;
+    font-weight: 700;
+  }
+  .week-header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+  .week-badge {
+    background: rgba(255,255,255,0.15);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 30px;
+    padding: 6px 18px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1px;
+  }
+
+  /* ── DAY CARDS ── */
+  .day-grid { display: flex; flex-direction: column; gap: 14px; }
+
+  .day-card {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+    transition: box-shadow 0.2s;
+  }
+  .day-card:hover { box-shadow: 0 6px 24px rgba(0,0,0,0.1); }
+
+  .day-label {
+    background: var(--green-deep);
+    color: white;
+    padding: 10px 20px;
+    font-weight: 700;
+    font-size: 13px;
+    letter-spacing: 0.5px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .day-label .day-num {
+    background: var(--green-bright);
+    border-radius: 50%;
+    width: 26px; height: 26px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700;
+  }
+
+  .meals-row {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    min-height: 90px;
+  }
+
+  .meal-cell {
+    padding: 12px 14px;
+    border-right: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1.5;
+  }
+  .meal-cell:last-child { border-right: none; }
+
+  .meal-cell.breakfast { background: var(--green-pale); }
+  .meal-cell.snack-am  { background: var(--amber-light); }
+  .meal-cell.lunch     { background: var(--blue-light); }
+  .meal-cell.snack-pm  { background: var(--amber-light); }
+  .meal-cell.dinner    { background: #f0f4ff; }
+
+  .meal-label {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .meal-label.l-breakfast { color: var(--green-med); }
+  .meal-label.l-snack     { color: #92400e; }
+  .meal-label.l-lunch     { color: #1d4ed8; }
+  .meal-label.l-dinner    { color: #4338ca; }
+
+  /* ── GROCERY ── */
+  .grocery-intro {
+    background: linear-gradient(135deg, var(--green-med), var(--green-deep));
+    color: white;
+    border-radius: 14px;
+    padding: 24px 28px;
+    margin: 28px 0 20px;
+  }
+  .grocery-intro h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 24px; margin-bottom: 6px;
+  }
+  .grocery-intro p { opacity: 0.8; font-size: 14px; }
+
+  .grocery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+    margin-top: 20px;
+  }
+  .grocery-card {
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .grocery-card-header {
+    padding: 12px 18px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .gh-grains   { background: #e0f2fe; color: #0369a1; }
+  .gh-pulses   { background: var(--green-light); color: var(--green-deep); }
+  .gh-veg      { background: #dcfce7; color: #15803d; }
+  .gh-fruit    { background: #fef9c3; color: #92400e; }
+  .gh-nonveg   { background: #fee2e2; color: #991b1b; }
+  .gh-dairy    { background: #f5f3ff; color: #6d28d9; }
+  .gh-oils     { background: #fff7ed; color: #c2410c; }
+  .gh-nuts     { background: var(--amber-light); color: #92400e; }
+
+  .grocery-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 9px 18px;
+    border-top: 1px solid #f0f4f0;
+    font-size: 13px;
+    gap: 8px;
+  }
+  .grocery-item:hover { background: var(--green-pale); }
+  .g-name { flex: 1; font-weight: 500; }
+  .g-qty {
+    background: var(--green-light);
+    color: var(--green-deep);
+    border-radius: 20px;
+    padding: 3px 12px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  /* ── TIPS ── */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .tip-card {
+    background: white;
+    border-radius: 14px;
+    border: 1px solid var(--border);
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .tip-card-header {
+    padding: 14px 20px;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .th-timing  { background: var(--green-light); color: var(--green-deep); }
+  .th-portion { background: var(--blue-light); color: #1e40af; }
+  .th-cooking { background: var(--amber-light); color: #92400e; }
+  .th-eat     { background: #dcfce7; color: #15803d; }
+  .th-avoid   { background: var(--red-light); color: #991b1b; }
+  .th-hydrate { background: #e0f2fe; color: #0369a1; }
+  .th-life    { background: #f5f3ff; color: #6d28d9; }
+
+  .tip-item {
+    display: flex;
+    gap: 12px;
+    padding: 11px 18px;
+    border-top: 1px solid #f0f4f0;
+    font-size: 13px;
+    align-items: flex-start;
+  }
+  .tip-item:hover { background: var(--green-pale); }
+  .tip-key { font-weight: 600; width: 120px; flex-shrink: 0; color: var(--text-mid); }
+  .tip-val { color: var(--text-mid); line-height: 1.5; }
+
+  /* ── FOOD GUIDE ── */
+  .food-guide-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 18px;
+    margin-top: 28px;
+  }
+  .food-card {
+    background: white;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+  }
+  .food-card-title {
+    background: var(--green-deep);
+    color: white;
+    padding: 12px 18px;
+    font-weight: 700;
+    font-size: 14px;
+  }
+  .food-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    border-top: 1px solid #f0f4f0;
+    font-size: 13px;
+  }
+  .food-item:hover { background: var(--green-pale); }
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 2px 10px;
+    flex-shrink: 0;
+    width: 60px;
+    text-align: center;
+  }
+  .badge-good { background: var(--green-light); color: var(--green-deep); }
+  .badge-mod  { background: var(--amber-light); color: #92400e; }
+  .badge-bad  { background: var(--red-light); color: #991b1b; }
+
+  /* ── PRINT / FOOTER ── */
+  .footer {
+    background: var(--green-deep);
+    color: rgba(255,255,255,0.7);
+    text-align: center;
+    padding: 24px;
+    font-size: 13px;
+    margin-top: 40px;
+  }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 700px) {
+    .meals-row { grid-template-columns: 1fr 1fr; }
+    .meal-cell { border-bottom: 1px solid var(--border); }
+    .hero { padding: 40px 20px 36px; }
+    .week-header { padding: 18px 20px; }
+  }
+  @media (max-width: 480px) {
+    .meals-row { grid-template-columns: 1fr; }
+  }
+
+  @media print {
+    .nav-wrap { display: none; }
+    .section { display: block !important; }
+  }
+
+  /* Animations */
+  .day-card { animation: fadeUp 0.4s ease both; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .day-card:nth-child(1) { animation-delay: 0.05s; }
+  .day-card:nth-child(2) { animation-delay: 0.10s; }
+  .day-card:nth-child(3) { animation-delay: 0.15s; }
+  .day-card:nth-child(4) { animation-delay: 0.20s; }
+  .day-card:nth-child(5) { animation-delay: 0.25s; }
+  .day-card:nth-child(6) { animation-delay: 0.30s; }
+  .day-card:nth-child(7) { animation-delay: 0.35s; }
+</style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <div class="hero-badge">🩺 Diabetes Management</div>
+  <h1>Monthly <span>Diabetic</span><br>Meal Plan</h1>
+  <p class="hero-sub">South Indian Style · Low Glycaemic Index · Designed for 2 Persons · 4 Weeks · 28 Days</p>
+  <div class="hero-stats">
+    <div class="stat-pill">👥 2 Persons</div>
+    <div class="stat-pill">📅 28 Days</div>
+    <div class="stat-pill">🌾 Low GI Foods</div>
+    <div class="stat-pill">🍽️ 5 Meals/Day</div>
+    <div class="stat-pill">🌿 South Indian Style</div>
+  </div>
+</div>
+
+<!-- NAV -->
+<div class="nav-wrap">
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showSection('week1',this)">🌅 Week 1</button>
+    <button class="nav-tab" onclick="showSection('week2',this)">🌄 Week 2</button>
+    <button class="nav-tab" onclick="showSection('week3',this)">🌇 Week 3</button>
+    <button class="nav-tab" onclick="showSection('week4',this)">🌆 Week 4</button>
+    <button class="nav-tab" onclick="showSection('grocery',this)">🛒 Grocery List</button>
+    <button class="nav-tab" onclick="showSection('foodguide',this)">🥦 Food Guide</button>
+    <button class="nav-tab" onclick="showSection('tips',this)">💡 Tips & Rules</button>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══ WEEK 1 ═══ -->
+<div id="week1" class="section active">
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-good"></div> Good – eat freely (low GI)</div>
+    <div class="legend-item"><div class="legend-dot dot-mod"></div> Snacks – moderate portions</div>
+    <div class="legend-item"><div class="legend-dot dot-bad"></div> Avoid – high GI / refined</div>
+    <span style="margin-left:auto;font-size:12px;color:var(--text-light)">All meals designed for 2 persons · Portions per person listed in Tips</span>
+  </div>
+  <div class="week-header">
+    <div>
+      <h2>🌅 Week 1 — Days 1 to 7</h2>
+      <p>Focus: Establishing the base — millets, moong dal, bitter gourd, leafy greens</p>
+    </div>
+    <div class="week-badge">Days 1–7</div>
+  </div>
+  <div class="day-grid" id="week1-days"></div>
+</div>
+
+<!-- ═══ WEEK 2 ═══ -->
+<div id="week2" class="section">
+  <div class="week-header">
+    <div>
+      <h2>🌄 Week 2 — Days 8 to 14</h2>
+      <p>Focus: Variety in protein — fish, chicken, eggs alternating with pulses</p>
+    </div>
+    <div class="week-badge">Days 8–14</div>
+  </div>
+  <div class="day-grid" id="week2-days"></div>
+</div>
+
+<!-- ═══ WEEK 3 ═══ -->
+<div id="week3" class="section">
+  <div class="week-header">
+    <div>
+      <h2>🌇 Week 3 — Days 15 to 21</h2>
+      <p>Focus: Horse gram, rajma, varied gourds — maximise fibre and protein</p>
+    </div>
+    <div class="week-badge">Days 15–21</div>
+  </div>
+  <div class="day-grid" id="week3-days"></div>
+</div>
+
+<!-- ═══ WEEK 4 ═══ -->
+<div id="week4" class="section">
+  <div class="week-header">
+    <div>
+      <h2>🌆 Week 4 — Days 22 to 28</h2>
+      <p>Focus: Consolidation — rotate millets, maintain protein, finish strong</p>
+    </div>
+    <div class="week-badge">Days 22–28</div>
+  </div>
+  <div class="day-grid" id="week4-days"></div>
+</div>
+
+<!-- ═══ GROCERY ═══ -->
+<div id="grocery" class="section">
+  <div class="grocery-intro">
+    <h2>🛒 Monthly Grocery List</h2>
+    <p>Complete shopping guide for 2 persons — 4 weeks. Buy dry goods monthly, vegetables & fruits weekly or twice weekly.</p>
+  </div>
+  <div class="grocery-grid" id="grocery-grid"></div>
+</div>
+
+<!-- ═══ FOOD GUIDE ═══ -->
+<div id="foodguide" class="section">
+  <div class="week-header" style="margin-top:28px;">
+    <div>
+      <h2>🥦 Complete Diabetic Food Guide</h2>
+      <p>All food categories classified for Diabetes Mellitus management</p>
+    </div>
+    <div class="week-badge">Quick Reference</div>
+  </div>
+  <div class="food-guide-grid" id="food-guide-grid"></div>
+</div>
+
+<!-- ═══ TIPS ═══ -->
+<div id="tips" class="section">
+  <div class="week-header" style="margin-top:28px;">
+    <div>
+      <h2>💡 Diet Guidelines & Practical Tips</h2>
+      <p>Meal timing, portion control, cooking methods, hydration, and lifestyle advice</p>
+    </div>
+  </div>
+  <div class="tips-grid" id="tips-grid"></div>
+</div>
+
+</div><!-- end .main -->
+
+<div class="footer">
+  🩺 Diabetic Monthly Meal Plan · South Indian Style · For 2 Persons · Consult your doctor before making major dietary changes
+</div>
+
+<script>
+// ── Tab switching ──
+function showSection(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── Meal data ──
+const WEEKS = [
+  [ // Week 1
+    {day:'Mon',num:1,
+     breakfast:'Ragi mudde + methi sambar',
+     snackAm:'Guava (1 small)',
+     lunch:'Brown rice + moong dal + bitter gourd fry + cucumber raita',
+     snackPm:'Roasted chana (small handful)',
+     dinner:'Jowar roti (2) + drumstick sambar + palak sabzi'},
+    {day:'Tue',num:2,
+     breakfast:'Oats upma with vegetables',
+     snackAm:'Apple (1 small)',
+     lunch:'Hand-pounded rice + rajma curry + cabbage poriyal + tomato rasam',
+     snackPm:'Sprouts salad',
+     dinner:'Bajra roti (2) + chicken curry (skinless) + ridge gourd sabzi'},
+    {day:'Wed',num:3,
+     breakfast:'Whole wheat dosa (2) + tomato chutney',
+     snackAm:'Orange (1 medium)',
+     lunch:'Brown rice + masoor dal + brinjal curry + curd',
+     snackPm:'Cucumber slices + groundnuts',
+     dinner:'Ragi roti (2) + fish curry + snake gourd kootu'},
+    {day:'Thu',num:4,
+     breakfast:'Vegetable poha (less rice, more veg)',
+     snackAm:'Pear (1 small)',
+     lunch:'Jowar roti (2) + chana dal sambar + spinach poriyal',
+     snackPm:'Roasted peanuts (small handful)',
+     dinner:'Brown rice + toor dal + bitter gourd fry + buttermilk'},
+    {day:'Fri',num:5,
+     breakfast:'Idli (3 small, wheat-millet) + sambar',
+     snackAm:'Guava (1 small)',
+     lunch:'Brown rice + horse gram rasam + cluster beans stir-fry + curd',
+     snackPm:'Sprouts with lemon',
+     dinner:'Bajra roti (2) + egg curry (2 eggs) + cauliflower sabzi'},
+    {day:'Sat',num:6,
+     breakfast:'Moong dal chilla (2) + mint chutney',
+     snackAm:'Apple (1 small)',
+     lunch:'Hand-pounded rice + rajma + cabbage poriyal + rasam',
+     snackPm:'Roasted chana + buttermilk',
+     dinner:'Ragi mudde + chicken curry + drumstick sambar'},
+    {day:'Sun',num:7,
+     breakfast:'Oats porridge (no sugar) + mixed seeds',
+     snackAm:'Sweet lime (1)',
+     lunch:'Brown rice + fish curry + spinach kootu + cucumber salad',
+     snackPm:'Papaya (small bowl)',
+     dinner:'Whole wheat roti (2) + dal tadka + mixed veg sabzi'},
+  ],
+  [ // Week 2
+    {day:'Mon',num:8,
+     breakfast:'Ragi dosa (2) + coconut chutney (small)',
+     snackAm:'Guava (1 small)',
+     lunch:'Brown rice + moong dal + ridge gourd poriyal + rasam',
+     snackPm:'Roasted chana',
+     dinner:'Jowar roti (2) + palak dal + brinjal fry'},
+    {day:'Tue',num:9,
+     breakfast:'Oats idli (3) + sambar',
+     snackAm:'Apple (1)',
+     lunch:'Hand-pounded rice + rajma + bitter gourd fry + curd',
+     snackPm:'Cucumber + sprouts',
+     dinner:'Bajra roti (2) + fish curry + cluster beans sabzi'},
+    {day:'Wed',num:10,
+     breakfast:'Whole wheat upma + tomato chutney',
+     snackAm:'Orange (1)',
+     lunch:'Brown rice + masoor dal + bottle gourd curry + buttermilk',
+     snackPm:'Groundnuts (small handful)',
+     dinner:'Ragi roti (2) + chicken curry + spinach poriyal'},
+    {day:'Thu',num:11,
+     breakfast:'Vegetable oats with methi leaves',
+     snackAm:'Pear (1)',
+     lunch:'Jowar roti (2) + toor dal + cauliflower stir-fry',
+     snackPm:'Roasted peanuts',
+     dinner:'Brown rice + horse gram rasam + ridge gourd kootu'},
+    {day:'Fri',num:12,
+     breakfast:'Moong dal dosa (2) + chutney',
+     snackAm:'Guava (1)',
+     lunch:'Brown rice + chana dal + drumstick sambar + curd',
+     snackPm:'Sprouts salad',
+     dinner:'Bajra roti (2) + egg bhurji (2 eggs) + capsicum sabzi'},
+    {day:'Sat',num:13,
+     breakfast:'Ragi porridge + flaxseeds',
+     snackAm:'Apple (1)',
+     lunch:'Hand-pounded rice + rajma + palak curry + rasam',
+     snackPm:'Roasted chana + buttermilk',
+     dinner:'Jowar roti (2) + fish curry + snake gourd poriyal'},
+    {day:'Sun',num:14,
+     breakfast:'Whole wheat dosa + sambar',
+     snackAm:'Sweet lime (1)',
+     lunch:'Brown rice + masoor dal + bitter gourd + cucumber raita',
+     snackPm:'Papaya (small bowl)',
+     dinner:'Ragi roti (2) + chicken stew + cauliflower sabzi'},
+  ],
+  [ // Week 3
+    {day:'Mon',num:15,
+     breakfast:'Oats upma with vegetables',
+     snackAm:'Guava (1)',
+     lunch:'Brown rice + moong dal + cluster beans + rasam',
+     snackPm:'Roasted chana',
+     dinner:'Bajra roti (2) + horse gram curry + palak stir-fry'},
+    {day:'Tue',num:16,
+     breakfast:'Ragi mudde + sambar',
+     snackAm:'Apple (1)',
+     lunch:'Hand-pounded rice + rajma + snake gourd + buttermilk',
+     snackPm:'Sprouts with lemon',
+     dinner:'Jowar roti (2) + fish curry + cauliflower poriyal'},
+    {day:'Wed',num:17,
+     breakfast:'Moong dal idli (3) + tomato chutney',
+     snackAm:'Orange (1)',
+     lunch:'Brown rice + chana dal + bitter gourd fry + rasam',
+     snackPm:'Cucumber + groundnuts',
+     dinner:'Ragi roti (2) + chicken curry + ridge gourd sabzi'},
+    {day:'Thu',num:18,
+     breakfast:'Whole wheat poha (less rice, more veg)',
+     snackAm:'Pear (1)',
+     lunch:'Jowar roti (2) + masoor dal + brinjal poriyal + curd',
+     snackPm:'Roasted peanuts',
+     dinner:'Brown rice + toor dal + drumstick sambar + spinach'},
+    {day:'Fri',num:19,
+     breakfast:'Oats porridge + mixed seeds',
+     snackAm:'Guava (1)',
+     lunch:'Brown rice + horse gram rasam + cauliflower + buttermilk',
+     snackPm:'Sprouts salad',
+     dinner:'Bajra roti (2) + egg curry + cluster beans fry'},
+    {day:'Sat',num:20,
+     breakfast:'Ragi dosa (2) + coconut chutney (small)',
+     snackAm:'Apple (1)',
+     lunch:'Hand-pounded rice + rajma + palak + rasam',
+     snackPm:'Roasted chana + buttermilk',
+     dinner:'Jowar roti (2) + fish curry + bottle gourd kootu'},
+    {day:'Sun',num:21,
+     breakfast:'Whole wheat dosa + sambar',
+     snackAm:'Sweet lime (1)',
+     lunch:'Brown rice + moong dal + bitter gourd + cucumber raita',
+     snackPm:'Papaya (small bowl)',
+     dinner:'Ragi roti (2) + chicken stew + cauliflower + rasam'},
+  ],
+  [ // Week 4
+    {day:'Mon',num:22,
+     breakfast:'Ragi mudde + methi sambar',
+     snackAm:'Guava (1)',
+     lunch:'Brown rice + rajma + drumstick poriyal + rasam',
+     snackPm:'Roasted chana',
+     dinner:'Bajra roti (2) + palak dal + ridge gourd stir-fry'},
+    {day:'Tue',num:23,
+     breakfast:'Oats upma with vegetables',
+     snackAm:'Apple (1)',
+     lunch:'Hand-pounded rice + horse gram curry + snake gourd + buttermilk',
+     snackPm:'Sprouts with lemon',
+     dinner:'Jowar roti (2) + fish curry + brinjal poriyal'},
+    {day:'Wed',num:24,
+     breakfast:'Whole wheat dosa (2) + chutney',
+     snackAm:'Orange (1)',
+     lunch:'Brown rice + chana dal + bitter gourd + cucumber raita',
+     snackPm:'Groundnuts small handful',
+     dinner:'Ragi roti (2) + chicken curry + cauliflower sabzi'},
+    {day:'Thu',num:25,
+     breakfast:'Moong dal chilla (2) + mint chutney',
+     snackAm:'Pear (1)',
+     lunch:'Jowar roti (2) + masoor dal + cluster beans fry + rasam',
+     snackPm:'Roasted peanuts',
+     dinner:'Brown rice + toor dal + ridge gourd kootu + spinach'},
+    {day:'Fri',num:26,
+     breakfast:'Oats porridge + flaxseeds',
+     snackAm:'Guava (1)',
+     lunch:'Brown rice + moong dal + drumstick sambar + buttermilk',
+     snackPm:'Sprouts salad',
+     dinner:'Bajra roti (2) + egg bhurji (2 eggs) + capsicum fry'},
+    {day:'Sat',num:27,
+     breakfast:'Ragi dosa (2) + sambar',
+     snackAm:'Apple (1)',
+     lunch:'Hand-pounded rice + rajma + palak curry + rasam',
+     snackPm:'Roasted chana + buttermilk',
+     dinner:'Jowar roti (2) + fish curry + snake gourd poriyal'},
+    {day:'Sun',num:28,
+     breakfast:'Whole wheat upma + tomato chutney',
+     snackAm:'Sweet lime (1)',
+     lunch:'Brown rice + masoor dal + bitter gourd fry + cucumber raita',
+     snackPm:'Papaya (small bowl)',
+     dinner:'Ragi roti (2) + chicken curry + drumstick sambar'},
+  ]
+];
+
+// ── Render week days ──
+function renderWeek(weekIdx, containerId) {
+  const container = document.getElementById(containerId);
+  WEEKS[weekIdx].forEach(d => {
+    const card = document.createElement('div');
+    card.className = 'day-card';
+    card.innerHTML = `
+      <div class="day-label">
+        <div class="day-num">${d.num}</div>
+        ${d.day} — Day ${d.num}
+      </div>
+      <div class="meals-row">
+        <div class="meal-cell breakfast">
+          <div class="meal-label l-breakfast">☀️ Breakfast</div>
+          ${d.breakfast}
+        </div>
+        <div class="meal-cell snack-am">
+          <div class="meal-label l-snack">🍎 Mid-Morning</div>
+          ${d.snackAm}
+        </div>
+        <div class="meal-cell lunch">
+          <div class="meal-label l-lunch">🍛 Lunch</div>
+          ${d.lunch}
+        </div>
+        <div class="meal-cell snack-pm">
+          <div class="meal-label l-snack">🍵 Eve Snack</div>
+          ${d.snackPm}
+        </div>
+        <div class="meal-cell dinner">
+          <div class="meal-label l-dinner">🌙 Dinner</div>
+          ${d.dinner}
+        </div>
+      </div>`;
+    container.appendChild(card);
+  });
+}
+renderWeek(0,'week1-days');
+renderWeek(1,'week2-days');
+renderWeek(2,'week3-days');
+renderWeek(3,'week4-days');
+
+// ── Grocery data ──
+const GROCERY = [
+  { title:'🌾 Grains & Millets', cls:'gh-grains', items:[
+    ['Ragi (finger millet) flour','3 kg'],
+    ['Jowar (sorghum) flour','2 kg'],
+    ['Bajra (pearl millet) flour','2 kg'],
+    ['Brown rice','4 kg'],
+    ['Hand-pounded red rice','2 kg'],
+    ['Whole wheat atta','3 kg'],
+    ['Rolled oats','1.5 kg'],
+    ['Poha (flattened rice)','500 g'],
+  ]},
+  { title:'🌱 Pulses & Dal', cls:'gh-pulses', items:[
+    ['Moong dal (green gram)','1.5 kg'],
+    ['Rajma (kidney beans)','1 kg'],
+    ['Chana dal (Bengal gram)','1 kg'],
+    ['Masoor dal (red lentils)','1 kg'],
+    ['Horse gram (kulthi)','500 g'],
+    ['Black chana','500 g'],
+    ['Toor dal','1 kg'],
+    ['Whole moong (for sprouts)','500 g'],
+  ]},
+  { title:'🥦 Vegetables (weekly)', cls:'gh-veg', items:[
+    ['Bitter gourd (karela)','1 kg/week'],
+    ['Spinach (palak)','500 g/week'],
+    ['Methi (fenugreek) leaves','250 g/week'],
+    ['Drumstick (moringa pods)','4–6 pods/week'],
+    ['Ridge gourd','1 kg/week'],
+    ['Bottle gourd (lauki)','1 kg/week'],
+    ['Snake gourd','500 g/week'],
+    ['Cauliflower','1 head/week'],
+    ['Cabbage','1 head/week'],
+    ['Brinjal (eggplant)','500 g/week'],
+    ['Tomato','1 kg/week'],
+    ['Okra (lady finger)','500 g/week'],
+    ['Cluster beans (guar)','250 g/week'],
+    ['Capsicum (bell pepper)','2 pcs/week'],
+    ['Cucumber','6/week'],
+    ['Carrot','500 g/week'],
+    ['Onion','2 kg/month'],
+    ['Garlic','200 g/month'],
+  ]},
+  { title:'🍎 Fruits (twice weekly)', cls:'gh-fruit', items:[
+    ['Guava','6–8 per week'],
+    ['Apple','6–8 per week'],
+    ['Orange / Sweet lime','6–8 per week'],
+    ['Pear','4–6 per week'],
+    ['Papaya','1 small/week'],
+  ]},
+  { title:'🍗 Non-Veg (fresh)', cls:'gh-nonveg', items:[
+    ['Fish (seer/rohu/tilapia)','1 kg/week'],
+    ['Chicken (skinless)','1 kg/week'],
+    ['Eggs','2 dozen/month'],
+  ]},
+  { title:'🥛 Dairy & Fermented', cls:'gh-dairy', items:[
+    ['Low-fat curd (dahi)','2 L/week'],
+    ['Buttermilk (chaas)','As needed'],
+    ['Low-fat milk','2 L/week'],
+  ]},
+  { title:'🫙 Oils, Spices & Condiments', cls:'gh-oils', items:[
+    ['Cold-pressed groundnut oil','1 L/month'],
+    ['Mustard seeds','200 g/month'],
+    ['Turmeric powder','100 g/month'],
+    ['Cumin seeds (jeera)','200 g/month'],
+    ['Coriander powder','200 g/month'],
+    ['Red chilli powder','100 g/month'],
+    ['Tamarind','200 g/month'],
+    ['Rock salt / Sea salt','500 g/month'],
+    ['Curry leaves','Fresh weekly'],
+  ]},
+  { title:'🥜 Nuts & Seeds', cls:'gh-nuts', items:[
+    ['Groundnuts (peanuts)','500 g/month'],
+    ['Roasted chana','500 g/month'],
+    ['Flaxseeds','200 g/month'],
+    ['Chia seeds','200 g/month'],
+    ['Sesame seeds (til)','200 g/month'],
+    ['Mixed nuts (almond/walnut)','300 g/month'],
+  ]},
+];
+
+const gGrid = document.getElementById('grocery-grid');
+GROCERY.forEach(cat => {
+  const card = document.createElement('div');
+  card.className = 'grocery-card';
+  card.innerHTML = `<div class="grocery-card-header ${cat.cls}">${cat.title}</div>` +
+    cat.items.map(([n,q]) => `<div class="grocery-item"><span class="g-name">${n}</span><span class="g-qty">${q}</span></div>`).join('');
+  gGrid.appendChild(card);
+});
+
+// ── Food guide data ──
+const FOOD_GUIDE = [
+  { title:'🥬 Leafy Vegetables', items:[
+    ['✅ Good','Spinach (palak)'],['✅ Good','Methi (fenugreek) leaves'],
+    ['✅ Good','Amaranth (keerai)'],['✅ Good','Drumstick leaves'],
+    ['✅ Good','Coriander, mint, curry leaves'],['✅ Good','Lettuce'],
+  ]},
+  { title:'🥕 Root Vegetables', items:[
+    ['✅ Good','Radish (mooli)'],['✅ Good','Turnip'],
+    ['⚠️ Mod','Carrot (moderate)'],['⚠️ Mod','Beetroot (moderate)'],
+    ['❌ Avoid','Sweet potato'],['❌ Avoid','Tapioca (cassava)'],
+  ]},
+  { title:'🥔 Tubers', items:[
+    ['❌ Avoid','Potato'],['❌ Avoid','Yam (suran)'],
+    ['❌ Avoid','Colocasia (arbi)'],['❌ Avoid','Taro root'],
+  ]},
+  { title:'🥦 Cruciferous', items:[
+    ['✅ Good','Broccoli'],['✅ Good','Cauliflower'],
+    ['✅ Good','Cabbage'],['✅ Good','Brussels sprouts'],
+  ]},
+  { title:'🍆 Fruiting Vegetables', items:[
+    ['✅ Good','Bitter gourd (karela) — best!'],['✅ Good','Bottle gourd, ridge gourd'],
+    ['✅ Good','Snake gourd, okra'],['✅ Good','Tomato, brinjal, cucumber'],
+    ['⚠️ Mod','Pumpkin, ash gourd, zucchini'],
+    ['❌ Avoid','Sweet corn, baby corn, raw banana'],
+  ]},
+  { title:'🍎 Fruits', items:[
+    ['✅ Good','Guava'],['✅ Good','Apple'],['✅ Good','Orange / sweet lime'],
+    ['✅ Good','Pear'],['✅ Good','Papaya (small portion)'],
+    ['❌ Avoid','Mango, banana (ripe), grapes'],
+    ['❌ Avoid','Chikoo (sapota), fruit juices'],
+  ]},
+  { title:'🌾 Cereals & Grains', items:[
+    ['✅ Good','Ragi, jowar, bajra, foxtail millet'],
+    ['✅ Good','Oats (rolled)'],['✅ Good','Brown rice (small portions)'],
+    ['✅ Good','Whole wheat atta'],
+    ['⚠️ Mod','Hand-pounded red rice, poha'],
+    ['❌ Avoid','White rice (large qty), maida'],
+    ['❌ Avoid','White bread, bakery items'],
+  ]},
+  { title:'🌱 Pulses & Dal', items:[
+    ['✅ Good','Moong dal (best!)'],['✅ Good','Chana / Bengal gram'],
+    ['✅ Good','Masoor dal'],['✅ Good','Rajma (kidney beans)'],
+    ['✅ Good','Horse gram (kulthi)'],['✅ Good','Black chana'],
+    ['⚠️ Mod','Toor dal, urad dal'],
+  ]},
+  { title:'🍗 Non-Vegetarian', items:[
+    ['✅ Good','Fish (grilled/curry)'],['✅ Good','Skinless chicken'],
+    ['✅ Good','Egg whites'],['✅ Good','Whole egg (1/day)'],
+    ['⚠️ Mod','Prawns, mutton (small portions)'],
+    ['❌ Avoid','Deep-fried meat, processed meat'],
+    ['❌ Avoid','Sausages, bacon, packaged meats'],
+  ]},
+];
+
+const fgGrid = document.getElementById('food-guide-grid');
+const badgeMap = {'✅ Good':'badge-good','⚠️ Mod':'badge-mod','❌ Avoid':'badge-bad'};
+FOOD_GUIDE.forEach(cat => {
+  const card = document.createElement('div');
+  card.className = 'food-card';
+  card.innerHTML = `<div class="food-card-title">${cat.title}</div>` +
+    cat.items.map(([b,n]) => {
+      const cls = badgeMap[b] || 'badge-mod';
+      const short = b.replace('✅ ','✅').replace('⚠️ ','⚠️').replace('❌ ','❌');
+      return `<div class="food-item"><span class="badge ${cls}">${short}</span><span>${n}</span></div>`;
+    }).join('');
+  fgGrid.appendChild(card);
+});
+
+// ── Tips data ──
+const TIPS = [
+  { title:'🕐 Meal Timing', cls:'th-timing', items:[
+    ['Breakfast','Within 1 hour of waking — never skip'],
+    ['Mid-Morning','10:30–11:00 AM — fruit or roasted chana'],
+    ['Lunch','1:00–2:00 PM — largest meal of the day'],
+    ['Evening Snack','4:30–5:30 PM — prevents sugar dip'],
+    ['Dinner','7:00–8:00 PM — lighter than lunch'],
+    ['After Dinner','No eating after 9 PM; walk 15 mins after dinner'],
+  ]},
+  { title:'⚖️ Portion Guide (per person)', cls:'th-portion', items:[
+    ['Cooked rice','½ cup (75–100g) — use small bowl'],
+    ['Roti / Millet roti','2 medium (30–35g each)'],
+    ['Dal / Curry','½ cup (1–2 ladles)'],
+    ['Vegetables','1 cup freely'],
+    ['Curd / Buttermilk','½ cup low-fat curd or 1 glass buttermilk'],
+    ['Non-veg protein','1 palm-size piece (~80–100g)'],
+  ]},
+  { title:'🥗 Cooking Tips', cls:'th-cooking', items:[
+    ['Oil','≤ 2 tsp per meal — cold-pressed groundnut oil preferred'],
+    ['Method','Steam, boil, stir-fry — avoid deep-frying'],
+    ['Spices','Turmeric, cumin, coriander freely — blood sugar friendly'],
+    ['Coconut','Small amounts in chutney okay; avoid coconut milk'],
+    ['Salt','< 5g/day — prefer rock salt or sea salt'],
+  ]},
+  { title:'✅ Eat More Of', cls:'th-eat', items:[
+    ['Bitter gourd','Cook 3–4 times/week — directly lowers blood sugar'],
+    ['Leafy greens','Daily — methi, spinach, amaranth, drumstick leaves'],
+    ['Sprouts','Moong sprouts 3x/week as snack or salad'],
+    ['Millets','Use ragi/jowar/bajra instead of rice at least 1 meal/day'],
+    ['Fibre foods','More vegetables in every meal'],
+  ]},
+  { title:'❌ Avoid Completely', cls:'th-avoid', items:[
+    ['Sugar','No added sugar in tea/coffee'],
+    ['Fruit juice','Eat whole fruit only — never juice'],
+    ['White rice','Replace with brown or hand-pounded red rice'],
+    ['Maida','Use whole wheat or millet flour instead'],
+    ['Fried foods','No vada, bajji, deep-fried items'],
+    ['Processed food','No biscuits, cakes, instant noodles'],
+    ['Alcohol','Avoid — severely disrupts blood sugar'],
+  ]},
+  { title:'💧 Hydration', cls:'th-hydrate', items:[
+    ['Water','8–10 glasses/day; a glass before each meal'],
+    ['Herbal tea','Methi water, cinnamon water — excellent for DM'],
+    ['Buttermilk','Best afternoon drink — cooling + probiotic'],
+    ['Avoid','Soft drinks, packaged juices, sweetened drinks'],
+  ]},
+  { title:'🏃 Lifestyle Tips', cls:'th-life', items:[
+    ['Exercise','30 min walk after lunch or dinner daily'],
+    ['Sleep','7–8 hours — poor sleep raises blood sugar'],
+    ['Stress','Deep breathing or yoga — stress raises cortisol → sugar'],
+    ['Monitoring','Check blood sugar 2 hrs after meals'],
+    ['Doctor','Regular HbA1c check every 3 months'],
+  ]},
+];
+
+const tGrid = document.getElementById('tips-grid');
+TIPS.forEach(sec => {
+  const card = document.createElement('div');
+  card.className = 'tip-card';
+  card.innerHTML = `<div class="tip-card-header ${sec.cls}">${sec.title}</div>` +
+    sec.items.map(([k,v]) => `<div class="tip-item"><span class="tip-key">${k}</span><span class="tip-val">${v}</span></div>`).join('');
+  tGrid.appendChild(card);
+});
+</script>
+</body>
+</html>
